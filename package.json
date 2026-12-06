@@ -1,0 +1,36 @@
+{
+  "name": "dice-roller",
+  "version": "2.0.0",
+  "description": "3D dice roller with D&D notation, exact odds and fairness tests",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "seo": "node tools/seo-pages.mjs",
+    "dev": "npm run seo && vite",
+    "build": "npm run seo && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/krish2248/Dice.git"
+  },
+  "license": "MIT",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/krish2248/Dice/issues"
+  },
+  "homepage": "https://github.com/krish2248/Dice#readme",
+  "dependencies": {
+    "cannon-es": "^0.20.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  },
+  "private": true
+}

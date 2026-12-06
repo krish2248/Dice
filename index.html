@@ -1,73 +1,92 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DnD Dice Roller</title>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="icon" href="images/favicon.ico" type="image/x-icon">
-    <style>
-        html {
-            scroll-behavior: smooth;
-        }
-    </style>
-</head>
-<body>
-    <header>
-        <h1><a href="#" id="refresh-page">D&D Dice</a></h1>
-    </header>
-    <div class="container">
-        <h2>Dice Roller</h2>
-        <div class="buttons">
-            <div class="" >
-                <img src="images/4D.jpg" class="dice-image" data-sides="" alt="" aria-label="">
-                <p></p>
-            </div>
-            <div class="dice-container">
-                <img src="images/4D.jpg" class="dice-image" data-sides="4" alt="4-Sided Dice">
-                <p>4 D</p>
-            </div>
-            <div class="dice-container">
-                <img src="images/6D.jpg" class="dice-image" data-sides="6" alt="6-Sided Dice">
-                <p>6 D</p>
-            </div>
-            <div class="dice-container">
-                <img src="images/8D.jpg" class="dice-image" data-sides="8" alt="8-Sided Dice">
-                <p>8 D</p>
-            </div>
-            <div class="dice-container">
-                <img src="images/10D.jpg" class="dice-image" data-sides="10" alt="10-Sided Dice">
-                <p>10 D</p>
-            </div>
-            <div class="dice-container">
-                <img src="images/12D.jpg" class="dice-image" data-sides="12" alt="12-Sided Dice">
-                <p>12 D</p>
-            </div>
-            <div class="dice-container">
-                <img src="images/20D.jpg" class="dice-image" data-sides="20" alt="20-Sided Dice">
-                <p>20 D</p>
-            </div>
-            <div class="dice-container">
-                <img src="images/100D.jpg" class="dice-image" data-sides="100" alt="100-Sided Dice">
-                <p>100 D</p>
-            </div>
-        </div>
-        <div class="result-box">
-            <h2>Result: <span id="dice-result">-</span></h2>
-        </div>
-        <button id="theme-toggle">Elegant Mode</button>
+<!doctype html>
+<html lang="en" data-theme="neon">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Dice Roller — 3D dice, D&amp;D notation, exact odds</title>
+    <meta name="description" content="Free online dice roller with real 3D physics: d4, d6, d8, d10, d12, d20 and d%. Type D&D notation (2d6+3, 1d20 adv, 4d6kh3), see exact probabilities, test your dice for fairness, roll stats and initiative." />
+    <meta name="theme-color" content="#07060f" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content="Dice Roller — 3D dice with exact odds" />
+    <meta property="og:description" content="Roll physical-feeling 3D dice, type any D&D notation and see the exact probability of every result." />
+    <script>
+      try { var t = JSON.parse(localStorage.getItem('dice:theme') || localStorage.getItem('arcade:theme') || 'null'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+    </script>
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"WebApplication","name":"Dice Roller","url":"https://krish2248.github.io/Dice/","applicationCategory":"GameApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Krish Soni"}}
+    </script>
+  </head>
+  <body>
+    <div id="app">
+      <main>
+        <section class="stage">
+          <div id="tray" class="tray" aria-label="Dice tray">
+            <div id="tray-2d" class="tray-2d"></div>
+            <div id="result" class="result" aria-hidden="true"><b class="total tabular">–</b><span class="detail"></span></div>
+          </div>
+          <p id="live" class="sr-only" aria-live="polite"></p>
+          <p id="shared-note" class="shared" hidden>You opened a shared roll — the dice replay exactly as they fell.</p>
+          <div class="controls card">
+            <div id="quick" class="quick" role="group" aria-label="Quick dice"></div>
+            <form id="roll-form" class="roll-form">
+              <label class="count">How many <input id="count" type="number" min="1" max="20" value="1" class="tabular"></label>
+              <label class="notation"><span class="sr-only">Dice notation</span><input id="notation" placeholder="e.g. 2d6+3, 1d20 adv, 4d6kh3" autocomplete="off" spellcheck="false" aria-describedby="notation-error"></label>
+              <button class="btn btn-primary roll-btn">Roll <kbd>R</kbd></button>
+              <button type="button" class="btn" id="share" disabled>Share roll</button>
+            </form>
+            <p id="notation-error" class="error" role="alert"></p>
+            <div class="examples">Try: <button class="chip" data-example="1d20 adv + 5">1d20 adv + 5</button><button class="chip" data-example="4d6kh3">4d6kh3</button><button class="chip" data-example="8d6">8d6</button><button class="chip" data-example="3d6!">3d6!</button><button class="chip" data-example="d%">d%</button></div>
+            <details class="settings">
+              <summary>Table &amp; dice</summary>
+              <div class="row">
+                <label>Table <select id="table"><option value="felt">Casino felt</option><option value="stone">Dungeon stone</option><option value="wood">Tavern wood</option><option value="neon">Neon grid</option></select></label>
+                <label>Dice <select id="material"><option value="resin">Resin</option><option value="metal">Metal</option><option value="glow">Glow</option></select></label>
+                <label>Colour <input type="color" id="color"></label>
+                <label class="check"><input type="checkbox" id="mode3d"> 3D physics</label>
+                <label class="check"><input type="checkbox" id="trombone"> Sad trombone on a natural 1</label>
+              </div>
+            </details>
+          </div>
+        </section>
+        <section class="tools">
+          <div class="tabs" role="tablist" aria-label="Tools">
+            <button role="tab" data-tab="history">History</button>
+            <button role="tab" data-tab="odds">Odds &amp; fairness</button>
+            <button role="tab" data-tab="presets">Presets</button>
+            <button role="tab" data-tab="stats">Stat roller</button>
+            <button role="tab" data-tab="initiative">Initiative</button>
+          </div>
+          <div class="card panel" id="panel-history" role="tabpanel"></div>
+          <div class="card panel" id="panel-odds" role="tabpanel" hidden></div>
+          <div class="card panel" id="panel-presets" role="tabpanel" hidden></div>
+          <div class="card panel" id="panel-stats" role="tabpanel" hidden>
+            <p>Roll six ability scores the classic way: 4d6, drop the lowest.</p>
+            <button class="btn btn-primary" id="roll-stats">Roll 6 × 4d6 drop lowest</button>
+            <div id="stats-out"></div>
+          </div>
+          <div class="card panel" id="panel-initiative" role="tabpanel" hidden></div>
+        </section>
+        <article class="article">
+          <h2>Dice notation cheat sheet</h2>
+          <table>
+            <tr><td><code>2d6+3</code></td><td>roll two six-sided dice and add 3</td></tr>
+            <tr><td><code>1d20 adv</code> / <code>1d20 dis</code></td><td>advantage / disadvantage: roll two d20s, keep the higher / lower</td></tr>
+            <tr><td><code>4d6kh3</code> or <code>4d6dl1</code></td><td>roll four d6, keep the highest three (drop the lowest)</td></tr>
+            <tr><td><code>3d6!</code></td><td>exploding dice: every 6 is rolled again and added</td></tr>
+            <tr><td><code>d%</code></td><td>percentile die, 1–100 (tens die + units die)</td></tr>
+            <tr><td><code>1d8+2d6-1</code></td><td>mix dice and modifiers freely</td></tr>
+          </table>
+          <h2>Are these dice fair?</h2>
+          <p>Every roll draws a fresh 32-bit seed from your browser's cryptographic random number generator and turns it into die faces with rejection sampling, so no face is more likely than another (no "modulo bias"). The 3D physics only decides how the dice tumble: the result is chosen first, the simulation runs silently, and the chosen number is printed on whichever face lands on top. The <b>Odds &amp; fairness</b> tab compares your own rolls with the exact theoretical distribution using a chi-square goodness-of-fit test.</p>
+          <p>Popular rolls: <a href="./dice/d20/">d20 probabilities</a> · <a href="./dice/2d6/">2d6 probabilities</a> · <a href="./dice/4d6-drop-lowest/">4d6 drop lowest</a></p>
+        </article>
+      </main>
+      <footer class="foot">
+        <span>Made by <a href="https://github.com/krish2248">Krish Soni</a></span>
+        <a href="https://github.com/krish2248/Dice">Source</a>
+        <a href="https://krish2248.github.io/arcade/">More games</a>
+      </footer>
     </div>
-    <div id="loading-screen">
-        <div class="spinner"></div>
-    </div>
-    <footer>
-        <p></p>
-        <a href="https://www.instagram.com/notkrish03/" target="_blank">Instagram</a> |
-        <a href="https://www.linkedin.com/in/krish-soni-460932228/" target="_blank">LinkedIn</a> |
-        <a href="https://github.com/krish2248" target="_blank">GitHub</a> |
-        <a href="https://sonikrish.com" target="_blank">Portfolio</a> |
-        <a href="https://medium.com/@sonikrish2248" target="_blank">Medium</a>
-    </footer>
-    <script src="script.js"></script>
-</body>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>
