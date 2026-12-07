@@ -458,4 +458,13 @@ if (m) {
   void doRoll(notation, Number(m[2]));
 } else if (!history.length) $('#result').classList.remove('show');
 // warm the 3D scene up after first paint so the first roll is instant
-if (can3d()) ('requestIdleCallback' in window ? (window as Window & { requestIdleCallback: (f: () => void) => void }).requestIdleCallback(() => void ensureScene()) : setTimeout(() => void ensureScene(), 600));
+// Load three.js + physics on the first sign of a real visitor (pointer, touch, key, scroll) rather
+// than during page load, so the first paint and first input stay fast. Rolling also loads it.
+if (can3d()) {
+  const intents = ['pointermove', 'pointerdown', 'touchstart', 'keydown', 'scroll', 'wheel'] as const;
+  const go = () => {
+    intents.forEach((t) => removeEventListener(t, go));
+    void ensureScene();
+  };
+  intents.forEach((t) => addEventListener(t, go, { once: true, passive: true }));
+}
