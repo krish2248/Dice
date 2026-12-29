@@ -2,6 +2,7 @@ import './kit/arcade.css';
 import './styles.css';
 import { mountHubBar, initTheme, store, toast, tone, reportProgress, prefersReducedMotion } from './kit/kit';
 import { parse, roll, distribution, probAtLeast, chiSquare, pointBuyEquivalent, modifier, NotationError, type RollResult, type Expr } from './dice/core';
+import { renderDaily } from './daily-view';
 import type { DiceScene, Table, Material, DieSpec } from './dice/scene';
 
 const GAME_ID = 'dice';
@@ -243,7 +244,7 @@ tray.dataset.table = prefs.table;
 
 // ---------------------------------------------------------------- tabs
 let activeTab = store.get('dice:tab', 'history');
-const panels = ['history', 'odds', 'presets', 'stats', 'initiative'];
+const panels = ['daily', 'history', 'odds', 'presets', 'stats', 'initiative'];
 document.querySelectorAll<HTMLButtonElement>('[role="tab"]').forEach((t) =>
   t.addEventListener('click', () => {
     activeTab = t.dataset.tab!;
@@ -258,6 +259,7 @@ function renderTabs(): void {
     t.tabIndex = on ? 0 : -1;
   });
   panels.forEach((p) => ($(`#panel-${p}`).hidden = p !== activeTab));
+  if (activeTab === 'daily') renderDaily($('#panel-daily'), GAME_ID);
   if (activeTab === 'history') history_();
   if (activeTab === 'odds') odds(($('#notation') as HTMLInputElement).value || '2d6');
   if (activeTab === 'presets') presets();
@@ -449,7 +451,15 @@ function diceIcon(d: string): string {
 }
 
 // ---------------------------------------------------------------- boot
+const openDaily = () => {
+  if (location.hash !== '#daily') return;
+  activeTab = 'daily';
+  renderTabs();
+  $('#panel-daily').scrollIntoView({ block: 'center' });
+};
+addEventListener('hashchange', openDaily);
 renderTabs();
+openDaily();
 const m = location.hash.match(/roll=([^&]+)&seed=(\d+)/);
 if (m) {
   const notation = decodeURIComponent(m[1]);
