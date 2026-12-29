@@ -1,17 +1,14 @@
 <!doctype html>
-<html lang="en" data-theme="neon">
+<html lang="en" data-theme="dungeon">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Dice Roller — 3D dice, D&amp;D notation, exact odds</title>
     <meta name="description" content="Free online dice roller with real 3D physics: d4, d6, d8, d10, d12, d20 and d%. Type D&D notation (2d6+3, 1d20 adv, 4d6kh3), see exact probabilities, test your dice for fairness, roll stats and initiative." />
-    <meta name="theme-color" content="#07060f" />
+    <meta name="theme-color" content="#0c0a09" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
     <meta property="og:title" content="Dice Roller — 3D dice with exact odds" />
     <meta property="og:description" content="Roll physical-feeling 3D dice, type any D&D notation and see the exact probability of every result." />
-    <script>
-      try { var t = JSON.parse(localStorage.getItem('dice:theme') || localStorage.getItem('arcade:theme') || 'null'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
-    </script>
     <script type="application/ld+json">
       {"@context":"https://schema.org","@type":"WebApplication","name":"Dice Roller","url":"https://krish2248.github.io/Dice/","applicationCategory":"GameApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"author":{"@type":"Person","name":"Krish Soni"}}
     </script>
@@ -24,6 +21,7 @@
             <div id="tray-2d" class="tray-2d"></div>
             <div id="result" class="result" aria-hidden="true"><b class="total tabular">–</b><span class="detail"></span></div>
           </div>
+          <figure id="quote" class="quote" aria-hidden="true"><blockquote>Pick a die. Fate is waiting.</blockquote><figcaption>The Dungeon Master</figcaption></figure>
           <p id="live" class="sr-only" aria-live="polite"></p>
           <p id="shared-note" class="shared" hidden>You opened a shared roll — the dice replay exactly as they fell.</p>
           <div class="controls card">
@@ -37,9 +35,8 @@
             <p id="notation-error" class="error" role="alert"></p>
             <div class="examples">Try: <button class="chip" data-example="1d20 adv + 5">1d20 adv + 5</button><button class="chip" data-example="4d6kh3">4d6kh3</button><button class="chip" data-example="8d6">8d6</button><button class="chip" data-example="3d6!">3d6!</button><button class="chip" data-example="d%">d%</button></div>
             <details class="settings">
-              <summary>Table &amp; dice</summary>
+              <summary>Dice settings</summary>
               <div class="row">
-                <label>Table <select id="table"><option value="felt">Casino felt</option><option value="stone">Dungeon stone</option><option value="wood">Tavern wood</option><option value="neon">Neon grid</option></select></label>
                 <label>Dice <select id="material"><option value="resin">Resin</option><option value="metal">Metal</option><option value="glow">Glow</option></select></label>
                 <label>Colour <input type="color" id="color"></label>
                 <label class="check"><input type="checkbox" id="mode3d"> 3D physics</label>

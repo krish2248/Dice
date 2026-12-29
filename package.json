@@ -23,6 +23,8 @@
   },
   "homepage": "https://github.com/krish2248/Dice#readme",
   "dependencies": {
+    "@fontsource-variable/alegreya": "^6.0.1",
+    "@fontsource-variable/grenze-gotisch": "^6.0.1",
     "cannon-es": "^0.20.0",
     "three": "^0.187.0"
   },

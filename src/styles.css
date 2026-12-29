@@ -1,13 +1,39 @@
+/* The one theme: black iron, dried blood, tarnished gold, parchment by torchlight. */
+[data-theme='dungeon'] {
+  --font-display: 'Grenze Gotisch Variable', 'Grenze Gotisch', serif;
+  --font-text: 'Alegreya Variable', 'Alegreya', Georgia, serif;
+  --bg: #0c0a09; --bg-2: #100d0b; --surface: #17130f; --surface-2: #201a14;
+  --text: #ece0c6; --text-2: #cbbb99; --text-3: #998a6e;
+  --line: #3a2f22; --accent: #c9a24e; --accent-2: #9c2233; --accent-ink: #14100a;
+  --good: #8fa65a; --bad: #e0685f; --warn: #d98f3a;
+  --radius-1: 2px; --radius-2: 3px; --radius-3: 4px;
+  --shadow: 0 1px 0 rgb(255 225 170 / 0.04) inset, 0 12px 30px rgb(0 0 0 / 0.55);
+  --glow: none;
+  color-scheme: dark;
+}
+[data-theme='dungeon'] body {
+  font-size: 1.1rem; font-variant-numeric: lining-nums;
+  background: radial-gradient(60rem 30rem at 0 0, rgb(150 70 20 / 0.16), transparent 70%), radial-gradient(60rem 30rem at 100% 0, rgb(150 70 20 / 0.16), transparent 70%), var(--bg);
+}
+[data-theme='dungeon'] .btn-primary { --btn-bg: #7a1220; --btn-fg: #f6e6c0; border-color: #a8843f; }
+[data-theme='dungeon'] :is(h1, h2, h3) { font-weight: 600; letter-spacing: 0.01em; }
+
+.quote { margin: 0; padding: var(--space-4) var(--space-5); text-align: center; border-block: 1px solid #6d5427; position: relative; min-height: 6.6rem; display: grid; align-content: center; gap: var(--space-1); }
+.quote::before, .quote::after { content: ''; position: absolute; left: 50%; width: 11px; height: 11px; background: var(--bg); border: 1px solid #a8843f; transform: translateX(-50%) rotate(45deg); }
+.quote::before { top: -6px; } .quote::after { bottom: -6px; }
+.quote blockquote { margin: 0; font: 500 var(--step-2)/1.15 var(--font-display); color: var(--text); text-wrap: balance; }
+.quote figcaption { font-style: italic; color: var(--text-3); font-size: 1rem; }
+.quote.show { animation: quote 0.5s var(--ease-out); }
+@keyframes quote { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .quote.show { animation: none; } }
+
 main { width: min(1100px, 100%); margin: 0 auto; padding: var(--space-4); display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
 .muted { color: var(--text-3); }
 .row { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
 kbd { font: 600 0.75em var(--font-mono); border: 1px solid var(--line); border-radius: 4px; padding: 0 0.35em; color: var(--text-2); }
 
 .stage { display: grid; gap: var(--space-3); }
-.tray { position: relative; height: min(52vh, 460px); min-height: 280px; border-radius: var(--radius-3); overflow: hidden; background: radial-gradient(ellipse at center, #135c3a, #0a2e1d); box-shadow: inset 0 0 60px rgb(0 0 0 / 0.6), var(--shadow); }
-.tray[data-table='stone'] { background: radial-gradient(ellipse at center, #5b5f66, #2d3035); }
-.tray[data-table='wood'] { background: repeating-linear-gradient(0deg, #7a4a24 0 30px, #6a3f1e 30px 60px); }
-.tray[data-table='neon'] { background: #07040f linear-gradient(#ff3fd133 1px, transparent 1px) 0 0 / 40px 40px, linear-gradient(90deg, #ff3fd133 1px, transparent 1px) 0 0 / 40px 40px; }
+.tray { position: relative; height: min(52vh, 460px); min-height: 280px; border-radius: var(--radius-3); overflow: hidden; background: radial-gradient(ellipse at center, #2a211a, #0b0908); border: 1px solid #6d5427; outline: 1px solid #2b2119; outline-offset: 4px; box-shadow: inset 0 0 90px rgb(0 0 0 / 0.9), var(--shadow); }
 .tray canvas { display: block; width: 100%; height: 100%; }
 .tray.shake { animation: shake 0.45s cubic-bezier(.36,.07,.19,.97); }
 @keyframes shake { 20%, 60% { transform: translate(-6px, 2px); } 40%, 80% { transform: translate(6px, -2px); } }
@@ -15,11 +41,11 @@ kbd { font: 600 0.75em var(--font-mono); border: 1px solid var(--line); border-r
 @keyframes gold { to { opacity: 0; } }
 .tray-2d { position: absolute; inset: 0; display: flex; flex-wrap: wrap; gap: 14px; align-content: center; justify-content: center; padding: var(--space-5); }
 .has-3d .tray-2d { display: none; }
-.die2d { display: grid; place-items: center; width: 74px; height: 74px; border-radius: 16px; background: linear-gradient(145deg, #e0544a, #9e2a20); color: #fff; box-shadow: 0 8px 18px rgb(0 0 0 / 0.45), inset 0 2px 0 rgb(255 255 255 / 0.25); }
+.die2d { display: grid; place-items: center; width: 74px; height: 74px; border-radius: 16px; background: linear-gradient(145deg, #8f1c2b, #4a0912); color: #f0dcae; box-shadow: 0 8px 18px rgb(0 0 0 / 0.45), inset 0 2px 0 rgb(255 255 255 / 0.25); }
 .die2d b { font: 800 1.9rem var(--font-display); line-height: 1; }
 .die2d small { font-size: 0.65rem; opacity: 0.8; }
 .die2d.dropped { opacity: 0.35; filter: grayscale(0.8); }
-.result { position: absolute; left: 50%; top: var(--space-4); transform: translate(-50%, -12px); text-align: center; color: #fff; text-shadow: 0 2px 12px rgb(0 0 0 / 0.8); opacity: 0; transition: opacity var(--dur-3), transform var(--dur-3) var(--ease-spring); pointer-events: none; max-width: 92%; }
+.result { padding: 0.4rem 3rem 1rem; background: radial-gradient(closest-side, rgb(8 6 5 / 0.75), transparent); position: absolute; left: 50%; top: var(--space-4); transform: translate(-50%, -12px); text-align: center; color: #fff; text-shadow: 0 2px 12px rgb(0 0 0 / 0.8); opacity: 0; transition: opacity var(--dur-3), transform var(--dur-3) var(--ease-spring); pointer-events: none; max-width: 92%; }
 .result.show { opacity: 1; transform: translate(-50%, 0); }
 .result .total { display: block; font: 800 clamp(2.6rem, 2rem + 3vw, 4.2rem)/1 var(--font-display); }
 .result .detail { font-size: var(--step--1); opacity: 0.9; }
@@ -27,7 +53,7 @@ kbd { font: 600 0.75em var(--font-mono); border: 1px solid var(--line); border-r
 .result.fumble .total { color: #ff8a7a; }
 .kept { font-weight: 800; }
 .dropped { opacity: 0.45; text-decoration: line-through; }
-.boom::after { content: '💥'; font-size: 0.8em; }
+.boom::after { content: '!'; color: var(--accent); }
 .shared { margin: 0; color: var(--accent); font-weight: 600; }
 
 .controls { padding: var(--space-4); display: grid; gap: var(--space-3); }

@@ -53,14 +53,13 @@ for (const p of PAGES) {
   });
   const mean = keys.reduce((s, k) => s + k * p.pmf.get(k), 0);
   const html = `<!doctype html>
-<html lang="en" data-theme="neon">
+<html lang="en" data-theme="dungeon">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${p.title}</title>
 <meta name="description" content="${p.h1}: exact chance of every result, chance of rolling at least each number, and the average (${mean.toFixed(2)}). Roll ${p.notation} online with 3D dice.">
 <link rel="canonical" href="${SITE}dice/${p.slug}/">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
-<script>try{var t=JSON.parse(localStorage.getItem('dice:theme')||localStorage.getItem('arcade:theme')||'null');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 <div id="app"><main>

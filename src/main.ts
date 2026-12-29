@@ -1,25 +1,23 @@
-import './kit/arcade.css';
-import './styles.css';
-import { mountHubBar, initTheme, store, toast, tone, reportProgress, prefersReducedMotion } from './kit/kit';
+import { mountTheme } from './theme';
+import { moodOf, pickQuote } from './quotes';
+import { store, toast, tone, reportProgress, prefersReducedMotion } from './kit/kit';
 import { parse, roll, distribution, probAtLeast, chiSquare, pointBuyEquivalent, modifier, NotationError, type RollResult, type Expr } from './dice/core';
 import { renderDaily } from './daily-view';
-import type { DiceScene, Table, Material, DieSpec } from './dice/scene';
+import type { DiceScene, Material, DieSpec } from './dice/scene';
 
 const GAME_ID = 'dice';
-initTheme(GAME_ID, 'neon');
 const app = document.getElementById('app')!;
-mountHubBar(app, { gameId: GAME_ID, title: 'Dice' });
+mountTheme(app);
 const $ = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector(sel) as T;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
 interface Prefs {
-  table: Table;
   material: Material;
   color: string;
   mode3d: boolean;
   trombone: boolean;
 }
-const prefs: Prefs = { table: 'felt', material: 'resin', color: '#c0392b', mode3d: true, trombone: true, ...store.get<Partial<Prefs>>('dice:prefs', {}) };
+const prefs: Prefs = { material: 'resin', color: '#7a1220', mode3d: true, trombone: true, ...store.get<Partial<Prefs>>('dice:prefs', {}) };
 const savePrefs = () => store.set('dice:prefs', prefs);
 
 interface HistoryItem {
@@ -48,11 +46,10 @@ async function ensureScene(): Promise<void> {
         return;
       }
       scene = new m.DiceScene(tray);
-      scene.setTable(prefs.table);
       scene.material = prefs.material;
       scene.color = prefs.color;
       tray.classList.add('has-3d');
-      impact = (s: number) => m.impactSound(prefs.table, s);
+      impact = m.impactSound;
     });
   await sceneLoading;
 }
@@ -79,6 +76,7 @@ async function doRoll(notation: string, seed?: number): Promise<void> {
   const res = roll(expr, seed);
   const specs = physicalSpecs(res);
   $('#result').classList.remove('show', 'crit', 'fumble');
+  $('#quote').classList.remove('show');
   await ensureScene();
   if (scene && specs) {
     $('#tray-2d').hidden = true;
@@ -130,12 +128,18 @@ function describeRoll(res: RollResult): string {
     .join('');
 }
 
+let lastQuote: string | undefined;
 function showResult(res: RollResult): void {
   const r = $('#result');
   r.querySelector('.total')!.textContent = String(res.total);
   r.querySelector('.detail')!.innerHTML = `${esc(res.expr.source)} → ${describeRoll(res)}`;
   r.classList.add('show');
-  $('#live').textContent = `Rolled ${res.expr.source}: ${res.total}`;
+  const quote = pickQuote(moodOf(res.natural, res.terms.flatMap((t) => (t.term.kind === 'dice' ? t.dice.filter((d) => d.kept).map((d) => ({ value: d.value, sides: (t.term as { sides: number }).sides })) : []))), res.seed, lastQuote);
+  lastQuote = quote.text;
+  $('#quote blockquote').textContent = quote.text;
+  $('#quote figcaption').textContent = quote.by;
+  $('#quote').classList.add('show');
+  $('#live').textContent = `Rolled ${res.expr.source}: ${res.total}. ${quote.text}`;
   if (res.natural === 'crit') {
     r.classList.add('crit');
     tray.classList.remove('shake');
@@ -200,22 +204,14 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-const tableSel = $('#table') as HTMLSelectElement;
 const matSel = $('#material') as HTMLSelectElement;
 const colorIn = $('#color') as HTMLInputElement;
 const mode3d = $('#mode3d') as HTMLInputElement;
 const tromb = $('#trombone') as HTMLInputElement;
-tableSel.value = prefs.table;
 matSel.value = prefs.material;
 colorIn.value = prefs.color;
 mode3d.checked = prefs.mode3d;
 tromb.checked = prefs.trombone;
-tableSel.addEventListener('change', () => {
-  prefs.table = tableSel.value as Table;
-  scene?.setTable(prefs.table);
-  tray.dataset.table = prefs.table;
-  savePrefs();
-});
 matSel.addEventListener('change', () => {
   prefs.material = matSel.value as Material;
   if (scene) scene.material = prefs.material;
@@ -240,7 +236,6 @@ tromb.addEventListener('change', () => {
   prefs.trombone = tromb.checked;
   savePrefs();
 });
-tray.dataset.table = prefs.table;
 
 // ---------------------------------------------------------------- tabs
 let activeTab = store.get('dice:tab', 'history');

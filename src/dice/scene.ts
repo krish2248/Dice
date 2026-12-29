@@ -7,9 +7,8 @@
 // play the recorded motion back. The tumble is real physics; the number is the fair one.
 import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
-import { noise, tone, prefersReducedMotion } from '../kit/kit';
+import { noise, prefersReducedMotion } from '../kit/kit';
 
-export type Table = 'felt' | 'stone' | 'wood' | 'neon';
 export type Material = 'resin' | 'metal' | 'glow';
 export const PHYSICAL_SIDES = [4, 6, 8, 10, 12, 20];
 
@@ -125,9 +124,8 @@ export class DiceScene {
   private table!: THREE.Mesh;
   private meshes: THREE.Object3D[] = [];
   private raf = 0;
-  table_: Table = 'felt';
   material: Material = 'resin';
-  color = '#c0392b';
+  color = '#7a1220';
 
   static supported(): boolean {
     try {
@@ -149,19 +147,25 @@ export class DiceScene {
     this.camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
     this.camera.position.set(0, 17, 9);
     this.camera.lookAt(0, 0, 0.6);
-    const hemi = new THREE.HemisphereLight(0xffffff, 0x222233, 0.9);
+    const hemi = new THREE.HemisphereLight(0xc9b18a, 0x14100d, 0.75);
     this.scene.add(hemi);
-    const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+    const sun = new THREE.DirectionalLight(0xffc98a, 2.3);
     sun.position.set(-6, 14, 6);
     sun.castShadow = true;
     sun.shadow.mapSize.set(1024, 1024);
     Object.assign(sun.shadow.camera, { left: -10, right: 10, top: 10, bottom: -10 });
     this.scene.add(sun);
+    // two torches, left and right of the table
+    for (const x of [-8, 8]) {
+      const torch = new THREE.PointLight(0xff7a2a, 90, 22, 2);
+      torch.position.set(x, 4, -4);
+      this.scene.add(torch);
+    }
     this.table = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshStandardMaterial());
     this.table.rotation.x = -Math.PI / 2;
     this.table.receiveShadow = true;
     this.scene.add(this.table);
-    this.setTable('felt');
+    this.paintTable();
     new ResizeObserver(() => this.resize()).observe(host);
     this.resize();
   }
@@ -172,58 +176,83 @@ export class DiceScene {
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
     // keep the tray in view on narrow screens
-    this.camera.position.set(0, w / h < 1 ? 20 : 13.5, w / h < 1 ? 9 : 7);
+    this.camera.position.set(0, w / h < 1 ? 17 : 13.5, w / h < 1 ? 8 : 7);
     this.camera.lookAt(0, 0, 0.6);
     this.camera.updateProjectionMatrix();
     this.render();
   }
 
-  setTable(t: Table): void {
-    this.table_ = t;
+  /** Flagstones with a ring of carved, gold-filled runes around the middle. */
+  private paintTable(): void {
+    const S = 2048;
     const c = document.createElement('canvas');
-    c.width = c.height = 512;
+    c.width = c.height = S;
     const g = c.getContext('2d')!;
-    const palettes: Record<Table, [string, string]> = { felt: ['#0f5132', '#0b3d26'], stone: ['#5b5f66', '#3e4248'], wood: ['#7a4a24', '#5c3519'], neon: ['#07040f', '#120a28'] };
-    const [a, b] = palettes[t];
-    g.fillStyle = a;
-    g.fillRect(0, 0, 512, 512);
-    const rnd = (n: number) => Math.random() * n;
-    if (t === 'wood') for (let y = 0; y < 512; y += 64) {
-      g.fillStyle = y % 128 ? a : b;
-      g.fillRect(0, y, 512, 62);
-      g.strokeStyle = 'rgba(0,0,0,.25)';
-      for (let k = 0; k < 6; k++) {
+    const rand = mulberry(20); // always the same table
+    const rnd = (n: number) => rand() * n;
+    g.fillStyle = '#0b0908';
+    g.fillRect(0, 0, S, S);
+    const row = S / 12;
+    for (let y = 0; y < 12; y++) {
+      let x = -rnd(row);
+      while (x < S) {
+        const w = row * (0.9 + rnd(0.9));
+        const l = 15 + rnd(8);
+        g.fillStyle = `hsl(28 9% ${l}%)`;
         g.beginPath();
-        g.moveTo(0, y + rnd(60));
-        g.bezierCurveTo(170, y + rnd(60), 340, y + rnd(60), 512, y + rnd(60));
+        g.roundRect(x + 4, y * row + 4, w - 8, row - 8, 10);
+        g.fill();
+        g.strokeStyle = 'rgba(255,225,180,0.07)';
+        g.lineWidth = 3;
         g.stroke();
+        x += w;
       }
-    } else if (t === 'neon') {
-      g.strokeStyle = '#ff3fd1';
-      g.lineWidth = 2;
-      for (let k = 0; k <= 512; k += 64) {
+    }
+    for (let k = 0; k < 26000; k++) {
+      g.fillStyle = rand() < 0.6 ? 'rgba(0,0,0,0.28)' : 'rgba(255,230,190,0.05)';
+      g.fillRect(rnd(S), rnd(S), 1 + rnd(4), 1 + rnd(4));
+    }
+    // rune ring
+    g.translate(S / 2, S / 2);
+    const carve = (draw: () => void, width: number) => {
+      g.lineCap = 'round';
+      g.strokeStyle = 'rgba(0,0,0,0.75)';
+      g.lineWidth = width + 5;
+      draw();
+      g.strokeStyle = '#a07c3c';
+      g.lineWidth = width;
+      draw();
+    };
+    const R = S * 0.215;
+    for (const [r, w] of [[R, 5], [R - 74, 5], [R - 86, 2]] as const) carve(() => { g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.stroke(); }, w);
+    // each rune: a stem and one to three slanted strokes, points on a 2 × 4 grid
+    const RUNES = [[0, 0, 1, 1, 1, 1, 0, 2], [0, 1, 1, 0, 0, 3, 1, 2], [0, 0, 1, 2], [0, 2, 1, 1, 0, 3, 1, 4], [0, 0, 1, 1, 0, 2, 1, 1, 0, 2, 1, 4], [0, 1, 1, 2, 0, 3, 1, 2], [0, 0, 1, 1, 0, 1, 1, 2], [0, 2, 1, 0, 0, 2, 1, 4]];
+    const N = 28;
+    for (let i = 0; i < N; i++) {
+      g.save();
+      g.rotate((i / N) * Math.PI * 2);
+      g.translate(-9, -R + 14);
+      const rune = RUNES[(i * 3 + (i >> 3)) % RUNES.length];
+      carve(() => {
         g.beginPath();
-        g.moveTo(k, 0);
-        g.lineTo(k, 512);
-        g.moveTo(0, k);
-        g.lineTo(512, k);
+        g.moveTo(0, 0);
+        g.lineTo(0, 46);
+        for (let k = 0; k < rune.length; k += 4) {
+          g.moveTo(rune[k] * 20, rune[k + 1] * 11.5);
+          g.lineTo(rune[k + 2] * 20, rune[k + 3] * 11.5);
+        }
         g.stroke();
-      }
-    } else for (let k = 0; k < 9000; k++) {
-      g.fillStyle = Math.random() < 0.5 ? b : 'rgba(255,255,255,0.04)';
-      g.fillRect(rnd(512), rnd(512), t === 'stone' ? 3 : 1.5, t === 'stone' ? 3 : 1.5);
+      }, 4);
+      g.restore();
     }
     const tex = new THREE.CanvasTexture(c);
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(4, 4);
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
     const m = this.table.material as THREE.MeshStandardMaterial;
     m.map = tex;
-    m.roughness = t === 'stone' ? 0.85 : t === 'neon' ? 0.4 : 0.95;
-    m.emissive = new THREE.Color(t === 'neon' ? '#2a0a3a' : '#000000');
+    m.roughness = 0.85;
     m.needsUpdate = true;
-    this.scene.background = new THREE.Color(b);
-    this.render();
+    this.scene.background = new THREE.Color('#0b0908');
   }
 
   private dieMaterial(): THREE.Material {
@@ -243,7 +272,7 @@ export class DiceScene {
     const body = new THREE.Mesh(geo, this.dieMaterial());
     body.castShadow = true;
     group.add(body);
-    const ink = this.material === 'metal' ? '#111111' : '#ffffff';
+    const ink = this.material === 'metal' ? '#111111' : '#f0dcae';
     const addLabel = (text: string, at: THREE.Vector3, normal: THREE.Vector3, size: number, up?: THREE.Vector3) => {
       const plane = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: labelTexture(text, ink), transparent: true, depthWrite: false }));
       plane.position.copy(at).addScaledVector(normal, 0.012);
@@ -281,8 +310,8 @@ export class DiceScene {
     this.meshes = [];
     const rand = mulberry(seed);
     const world = new CANNON.World({ gravity: new CANNON.Vec3(0, -40, 0), allowSleep: true });
-    world.defaultContactMaterial.friction = this.table_ === 'felt' ? 0.5 : 0.3;
-    world.defaultContactMaterial.restitution = this.table_ === 'wood' ? 0.42 : this.table_ === 'stone' ? 0.48 : 0.32;
+    world.defaultContactMaterial.friction = 0.3;
+    world.defaultContactMaterial.restitution = 0.48;
     const ground = new CANNON.Body({ mass: 0, shape: new CANNON.Plane() });
     ground.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
     world.addBody(ground);
@@ -292,16 +321,17 @@ export class DiceScene {
       b.quaternion.setFromEuler(0, rot, 0);
       world.addBody(b);
     };
-    wall(-8, 0, Math.PI / 2);
-    wall(8, 0, -Math.PI / 2);
-    wall(0, -5.5, 0);
-    wall(0, 6, Math.PI);
+    const half = Math.min(8, Math.max(3.6, 5 * this.camera.aspect - 0.6)); // walls stay inside the picture on narrow screens
+    wall(-half, 0, Math.PI / 2);
+    wall(half, 0, -Math.PI / 2);
+    wall(0, -3.6, 0);
+    wall(0, 4.6, Math.PI);
 
     const shapes = specs.map((s) => SHAPES[s.sides]());
     const bodies = shapes.map((sh, i) => {
       const cs = new CANNON.ConvexPolyhedron({ vertices: sh.verts.map((v) => new CANNON.Vec3(v.x, v.y, v.z)), faces: sh.faces });
       const b = new CANNON.Body({ mass: 1, shape: cs, sleepSpeedLimit: 0.2, sleepTimeLimit: 0.3, linearDamping: 0.1, angularDamping: 0.12 });
-      b.position.set(-6 + rand() * 2, 3 + i * 0.9, 3.5 - rand() * 7);
+      b.position.set(2 - half + rand() * 1.5, 3 + i * 0.9, 2.8 - rand() * 4.6);
       b.quaternion.setFromEuler(rand() * 6.3, rand() * 6.3, rand() * 6.3);
       b.velocity.set(14 + rand() * 6, -2, (rand() - 0.5) * 8);
       b.angularVelocity.set((rand() - 0.5) * 30, (rand() - 0.5) * 30, (rand() - 0.5) * 30);
@@ -410,13 +440,7 @@ function mulberry(seed: number): () => number {
   };
 }
 
-/** Surface-specific impact sound: felt is a soft thud, wood a knock, stone a sharp clack. */
-export function impactSound(table: Table, strength: number): void {
-  const g = Math.min(0.5, strength / 40);
-  if (table === 'felt') noise({ dur: 0.05, gain: g * 0.6, freq: 500, q: 1 });
-  else if (table === 'wood') {
-    noise({ dur: 0.05, gain: g, freq: 1100, q: 3 });
-    tone({ freq: 220 + Math.random() * 60, dur: 0.06, type: 'triangle', gain: g * 0.5 });
-  } else if (table === 'stone') noise({ dur: 0.04, gain: g, freq: 3200, q: 4 });
-  else tone({ freq: 600 + Math.random() * 400, dur: 0.05, type: 'square', gain: g * 0.25 });
+/** Dice on stone: a sharp clack. */
+export function impactSound(strength: number): void {
+  noise({ dur: 0.04, gain: Math.min(0.5, strength / 40), freq: 3200, q: 4 });
 }
